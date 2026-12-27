@@ -13,10 +13,10 @@ const config: Config = {
         sans: ["var(--font-poppins)", "Poppins", "system-ui", "sans-serif"],
       },
       colors: {
-        bg: "#F8FAFC",
+        bg: "#FAFAFA",
         card: "#FFFFFF",
-        darkbg: "#0A0E17",
-        darkcard: "#111827",
+        darkbg: "#09090B",
+        darkcard: "#111113",
       },
     },
   },

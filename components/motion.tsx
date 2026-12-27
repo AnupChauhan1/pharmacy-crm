@@ -5,12 +5,12 @@ import { motion, useReducedMotion, Variants } from "framer-motion";
 
 export const staggerParent: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.05 } },
+  show: { transition: { staggerChildren: 0.04 } },
 };
 
 export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 0, y: 8 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } },
 };
 
 export function Stagger({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -44,7 +44,7 @@ export function FadeUp({ children, className = "", delay = 0 }: { children: Reac
 
 // Animated counter: counts from 0 to `value` over `duration` ms (ease-out).
 export function AnimatedNumber({
-  value, duration = 1000, decimals = 0, prefix = "", suffix = "", className = "",
+  value, duration = 800, decimals = 0, prefix = "", suffix = "", className = "",
 }: {
   value: number; duration?: number; decimals?: number; prefix?: string; suffix?: string; className?: string;
 }) {

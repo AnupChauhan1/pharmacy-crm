@@ -174,6 +174,61 @@ async function main() {
     });
   }
 
+  // ---------- Bulk historical leads: realistic daily volume (3-18/day, weekday/weekend rhythm) ----------
+  const FIRST = ["Aarav", "Vivaan", "Aditya", "Arjun", "Sai", "Reyansh", "Krishna", "Ishaan", "Rohan", "Kabir", "Neel", "Om", "Vihaan", "Yash", "Atharv", "Dhruv", "Karan", "Dev", "Rudra", "Ayaan"];
+  const LAST = ["Sharma", "Verma", "Patil", "Desai", "Iyer", "Nair", "Reddy", "Mehta", "Joshi", "Kulkarni", "Chauhan", "Singh", "Khan", "Ali", "Das", "Banerjee", "Mukherjee", "Pillai", "Menon", "Rao"];
+  const REQS = ["Bulk medicine supply", "Franchise/stockist enquiry", "Pharmacy chain tie-up", "Generic substitutes pricing", "Hospital supply contract", "E-commerce fulfilment", "Doctor tie-up programme", "GST invoice & credit terms", "Seasonal wellness stock", "Cold-chain products supply"];
+  const SOURCES_W: [LeadSource, number][] = [[LeadSource.GOOGLE_ADS, 0.24], [LeadSource.WEBSITE, 0.22], [LeadSource.FACEBOOK, 0.22], [LeadSource.INSTAGRAM, 0.17], [LeadSource.MANUAL, 0.15]];
+  const STAGES_W: [LeadStage, number][] = [[LeadStage.NEW, 0.18], [LeadStage.ASSIGNED, 0.2], [LeadStage.CONTACTED, 0.2], [LeadStage.FOLLOW_UP, 0.17], [LeadStage.NEGOTIATION, 0.13], [LeadStage.CONVERTED, 0.12]];
+  const pickW = <T,>(pairs: [T, number][], r: number): T => {
+    let acc = 0;
+    for (const [v, w] of pairs) { acc += w; if (r <= acc) return v; }
+    return pairs[pairs.length - 1][0];
+  };
+  // deterministic PRNG so reseeds are stable
+  let seedNum = 42;
+  const rnd = () => { seedNum = (seedNum * 1103515245 + 12345) % 2147483648; return seedNum / 2147483648; };
+
+  let phoneSeq = 9000000000;
+  let bulkIdx = 0;
+  for (let daysAgo = 29; daysAgo >= 0; daysAgo--) {
+    const d = new Date(Date.now() - daysAgo * 864e5);
+    const dow = d.getDay();
+    const isWeekend = dow === 0 || dow === 6;
+    // natural daily volume: 3-8 on weekends, 6-18 weekdays
+    const count = isWeekend
+      ? Math.min(8, Math.max(3, Math.round(4 + rnd() * 4)))
+      : Math.min(18, Math.max(6, Math.round(7 + rnd() * 9)));
+    // conversions today: 0-2 weekdays, 0-1 weekends
+    const convToday = isWeekend ? Math.floor(rnd() * 2) : Math.floor(rnd() * 3);
+    let convertedToday = 0;
+
+    for (let j = 0; j < count; j++) {
+      const name = `${FIRST[Math.floor(rnd() * FIRST.length)]} ${LAST[Math.floor(rnd() * LAST.length)]}`;
+      const phone = `+91 ${phoneSeq++ % 10000000000}`.slice(0, 13);
+      const source = pickW(SOURCES_W, rnd());
+      let stage = pickW(STAGES_W, rnd());
+      if (stage === LeadStage.CONVERTED && convertedToday >= convToday) {
+        stage = LeadStage.NEGOTIATION; // cap daily conversions
+      }
+      if (stage === LeadStage.CONVERTED) convertedToday++;
+      const createdAt = new Date(d);
+      createdAt.setHours(9 + Math.floor(rnd() * 10), Math.floor(rnd() * 60), 0, 0);
+      const assigneeIdx = rnd() < 0.82 ? Math.floor(rnd() * employees.length) : -1;
+      await prisma.lead.create({
+        data: {
+          name, phone, email: `${name.toLowerCase().replace(/[^a-z]/g, "")}@gmail.com`,
+          source, stage,
+          requirement: rnd() < 0.7 ? REQS[Math.floor(rnd() * REQS.length)] : null,
+          quoteAmount: (stage === LeadStage.NEGOTIATION || stage === LeadStage.CONVERTED) && rnd() < 0.6 ? Math.round((20000 + rnd() * 180000) / 1000) * 1000 : null,
+          assignedToId: assigneeIdx >= 0 ? employees[assigneeIdx].id : null,
+          sourceRef: `${source.toLowerCase()}-${bulkIdx++}`,
+          createdAt,
+        },
+      });
+    }
+  }
+
   // Follow-ups
   const followUpData = [
     [3, "Call back about bulk order pricing", 2, 0],
@@ -220,30 +275,31 @@ async function main() {
   await prisma.lead.update({ where: { id: leads[10].id }, data: { customerId: customers[0].id } });
   await prisma.lead.update({ where: { id: leads[11].id }, data: { customerId: customers[1].id } });
 
-  // Orders — spread across the last 30 days for a realistic revenue trend
-  const orderPlan: [number, number, number][] = [
-    // [customerIdx, daysAgo, total]
-    [0, 27, 42000], [1, 24, 38500], [2, 21, 51000], [3, 19, 29800],
-    [0, 16, 47500], [1, 13, 40200], [2, 10, 56000], [3, 8, 33500],
-    [0, 5, 48900], [1, 3, 41800], [2, 1, 62000], [3, 0, 36000],
-    [0, 28, 38000], [1, 23, 35000], [2, 18, 47000], [3, 14, 31000],
-    [0, 9, 44000], [1, 6, 39000], [2, 2, 54000], [3, 0, 33000],
-  ];
-  for (const [custIdx, daysAgo, total] of orderPlan) {
-    const createdAt = new Date(Date.now() - daysAgo * 864e5 - Math.floor(Math.random() * 10) * 36e5);
-    await prisma.order.create({
-      data: {
-        customerId: customers[custIdx].id,
-        total,
-        createdAt,
-        items: {
-          create: [
-            { productId: products[(custIdx * 3) % products.length].id, quantity: 15 + (custIdx * 5) % 20, price: products[(custIdx * 3) % products.length].price },
-            { productId: products[(custIdx * 3 + 4) % products.length].id, quantity: 10 + custIdx * 3, price: products[(custIdx * 3 + 4) % products.length].price },
-          ],
+  // Orders — dense daily spread with a gently climbing revenue curve (1-3 orders/day, ~30d)
+  for (let daysAgo = 29; daysAgo >= 0; daysAgo--) {
+    const d = new Date(Date.now() - daysAgo * 864e5);
+    const ordersToday = 1 + Math.floor(rnd() * 2.4); // 1-3
+    for (let j = 0; j < ordersToday; j++) {
+      const custIdx = Math.floor(rnd() * customers.length);
+      const createdAt = new Date(d);
+      createdAt.setHours(10 + Math.floor(rnd() * 9), Math.floor(rnd() * 60), 0, 0);
+      // revenue climbs gently from ~₹22k to ~₹58k per order with noise
+      const trend = 22000 + ((29 - daysAgo) / 29) * 36000;
+      const total = Math.round((trend + rnd() * 14000) / 500) * 500;
+      await prisma.order.create({
+        data: {
+          customerId: customers[custIdx].id,
+          total,
+          createdAt,
+          items: {
+            create: [
+              { productId: products[Math.floor(rnd() * products.length)].id, quantity: 8 + Math.floor(rnd() * 25), price: products[Math.floor(rnd() * products.length)].price },
+              { productId: products[Math.floor(rnd() * products.length)].id, quantity: 5 + Math.floor(rnd() * 18), price: products[Math.floor(rnd() * products.length)].price },
+            ],
+          },
         },
-      },
-    });
+      });
+    }
   }
 
   // ---------- Campaigns ----------

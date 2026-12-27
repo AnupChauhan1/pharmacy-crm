@@ -90,9 +90,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex">
       {/* Sidebar */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-40 w-64 flex flex-col bg-white dark:bg-darkcard border-r border-slate-200 dark:border-slate-800 transform transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
-        <div className="flex items-center gap-2.5 px-5 h-16 border-b border-slate-200 dark:border-slate-800">
-          <div className="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white"><Stethoscope size={20} /></div>
+      <aside className={`fixed lg:static inset-y-0 left-0 z-40 w-64 flex flex-col bg-white dark:bg-[#101012] border-r border-[#E4E4E7] dark:border-white/[0.06] transform transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+        <div className="flex items-center gap-2.5 px-5 h-16 border-b border-[#E4E4E7] dark:border-white/[0.06]">
+          <div className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center text-white dark:text-zinc-900"><Stethoscope size={16} /></div>
           <div>
             <p className="font-bold text-slate-900 dark:text-white leading-tight">PharmaCRM</p>
             <p className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wide">Business Suite</p>
@@ -104,26 +104,33 @@ export function AppShell({ children }: { children: ReactNode }) {
             return (
               <Link
                 key={item.href} href={item.href} onClick={() => setSidebarOpen(false)}
-                className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors border border-transparent ${
+                className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                   active
-                    ? "text-indigo-500 dark:text-indigo-400"
-                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white"
+                    ? "text-zinc-900 dark:text-zinc-100"
+                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-white/[0.04]"
                 }`}
               >
                 {active && (
-                  <motion.span
-                    layoutId="activeNavPill"
-                    className="absolute inset-0 rounded-lg bg-indigo-500/15 border border-indigo-500/20"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                  />
+                  <>
+                    <motion.span
+                      layoutId="activeNavPill"
+                      className="absolute inset-0 rounded-lg bg-zinc-100 dark:bg-white/[0.06]"
+                      transition={{ duration: 0.22, ease: "easeOut" }}
+                    />
+                    <motion.span
+                      layoutId="activeNavAccent"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-full bg-zinc-500 dark:bg-zinc-300"
+                      transition={{ duration: 0.22, ease: "easeOut" }}
+                    />
+                  </>
                 )}
-                <item.icon size={18} className="relative" />
+                <item.icon size={16} className="relative" />
                 <span className="relative">{item.label}</span>
               </Link>
             );
           })}
         </nav>
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800">
+        <div className="p-4 border-t border-[#E4E4E7] dark:border-white/[0.06]">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
               {user.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
@@ -140,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 flex items-center gap-3 px-4 sm:px-6 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-darkcard sticky top-0 z-20">
+        <header className="h-14 flex items-center gap-3 px-4 sm:px-6 border-b border-[#E4E4E7] dark:border-white/[0.06] bg-white dark:bg-[#0C0C0E] sticky top-0 z-20">
           <button className="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
           <div className="flex items-center gap-2 min-w-0">
             <nav className="hidden sm:flex items-center gap-1.5 text-sm text-slate-400">
