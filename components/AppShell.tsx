@@ -3,6 +3,7 @@
 import { useEffect, useState, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { motion, MotionConfig } from "framer-motion";
 import {
   LayoutDashboard, Users, Target, Megaphone, Pill, Building2, Boxes,
   ShieldCheck, GraduationCap, Landmark, BarChart3, Settings, Sun, Moon,
@@ -86,6 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const current = visibleNav.find((n) => pathname.startsWith(n.href)) || visibleNav[0];
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex">
       {/* Sidebar */}
       <aside className={`fixed lg:static inset-y-0 left-0 z-40 w-64 flex flex-col bg-white dark:bg-darkcard border-r border-slate-200 dark:border-slate-800 transform transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
@@ -102,14 +104,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             return (
               <Link
                 key={item.href} href={item.href} onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors border border-transparent ${
+                className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors border border-transparent ${
                   active
-                    ? "bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 border-indigo-500/20"
+                    ? "text-indigo-500 dark:text-indigo-400"
                     : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
-                <item.icon size={18} />
-                {item.label}
+                {active && (
+                  <motion.span
+                    layoutId="activeNavPill"
+                    className="absolute inset-0 rounded-lg bg-indigo-500/15 border border-indigo-500/20"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                  />
+                )}
+                <item.icon size={18} className="relative" />
+                <span className="relative">{item.label}</span>
               </Link>
             );
           })}
@@ -188,8 +197,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
         </header>
-        <main className="flex-1 p-4 sm:p-6 overflow-x-hidden">{children}</main>
+        <motion.main
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="flex-1 p-4 sm:p-6 overflow-x-hidden"
+        >
+          {children}
+        </motion.main>
       </div>
     </div>
+    </MotionConfig>
   );
 }

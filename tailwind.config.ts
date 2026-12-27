@@ -9,6 +9,9 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-poppins)", "Poppins", "system-ui", "sans-serif"],
+      },
       colors: {
         bg: "#F8FAFC",
         card: "#FFFFFF",
