@@ -1,0 +1,381 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleName {
+  OWNER
+  MANAGER
+  EMPLOYEE
+}
+
+enum LeadSource {
+  FACEBOOK
+  INSTAGRAM
+  GOOGLE_ADS
+  WEBSITE
+  MANUAL
+}
+
+enum LeadStage {
+  NEW
+  ASSIGNED
+  CONTACTED
+  FOLLOW_UP
+  NEGOTIATION
+  CONVERTED
+}
+
+enum InteractionType {
+  CALL
+  WHATSAPP
+  EMAIL
+  NOTE
+  OTHER
+}
+
+enum FollowUpStatus {
+  PENDING
+  DONE
+  CANCELLED
+}
+
+enum CampaignPlatform {
+  FACEBOOK
+  INSTAGRAM
+  GOOGLE_ADS
+  WEBSITE
+  OTHER
+}
+
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+}
+
+enum LicenceType {
+  DRUG_LICENCE
+  GST
+  PERMIT
+  REGISTRATION
+  SOP
+  OTHER
+}
+
+enum InspectionStatus {
+  SCHEDULED
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  CANCELLED
+}
+
+enum TrainingStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum NotificationType {
+  FOLLOW_UP
+  LOW_STOCK
+  EXPIRY
+  LICENCE_RENEWAL
+  TRAINING
+  GENERAL
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         RoleName  @default(EMPLOYEE)
+  phone        String?
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  assignedLeads   Lead[]            @relation("LeadAssignee")
+  leadNotes       LeadNote[]
+  followUps       FollowUp[]        @relation("FollowUpAssignee")
+  customers       Customer[]        @relation("CustomerOwner")
+  activities      ActivityLog[]
+  notifications   Notification[]
+  quizAttempts    QuizAttempt[]
+  trainingRecords TrainingRecord[]
+}
+
+model Lead {
+  id          String     @id @default(cuid())
+  name        String
+  phone       String
+  email       String?
+  source      LeadSource @default(MANUAL)
+  stage       LeadStage  @default(NEW)
+  requirement String?
+  quoteAmount Float?
+  sourceRef   String?
+  assignedToId String?
+  assignedTo   User?      @relation("LeadAssignee", fields: [assignedToId], references: [id])
+  customerId  String?
+  customer    Customer?  @relation("LeadCustomer", fields: [customerId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  notes     LeadNote[]
+  followUps FollowUp[]
+  activities ActivityLog[]
+
+  @@index([stage])
+  @@index([assignedToId])
+  @@index([source])
+}
+
+model LeadNote {
+  id        String           @id @default(cuid())
+  leadId    String
+  lead      Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?            @relation(fields: [authorId], references: [id])
+  content   String
+  type      InteractionType  @default(NOTE)
+  createdAt DateTime         @default(now())
+}
+
+model FollowUp {
+  id          String         @id @default(cuid())
+  leadId      String
+  lead        Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assigneeId  String?
+  assignee    User?          @relation("FollowUpAssignee", fields: [assigneeId], references: [id])
+  title       String
+  dueAt       DateTime
+  status      FollowUpStatus @default(PENDING)
+  note        String?
+  createdAt   DateTime       @default(now())
+
+  @@index([dueAt, status])
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  address   String?
+  source    String?
+  ownerId   String?
+  owner     User?    @relation("CustomerOwner", fields: [ownerId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  leads    Lead[]          @relation("LeadCustomer")
+  orders   Order[]
+
+  @@index([phone])
+}
+
+model Product {
+  id           String  @id @default(cuid())
+  name         String
+  composition  String?
+  uses         String?
+  dosage       String?
+  sideEffects  String?
+  price        Float   @default(0)
+  brandId      String?
+  brand        Brand?  @relation(fields: [brandId], references: [id])
+  batches      InventoryBatch[]
+  orderItems   OrderItem[]
+  trainingDocs TrainingDoc[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Brand {
+  id           String   @id @default(cuid())
+  name         String
+  manufacturer String?
+  contactName  String?
+  contactPhone String?
+  contactEmail String?
+  website      String?
+  createdAt    DateTime @default(now())
+
+  products Product[]
+  docs     BrandDoc[]
+}
+
+model BrandDoc {
+  id        String   @id @default(cuid())
+  brandId   String
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  title     String
+  url       String
+  createdAt DateTime @default(now())
+}
+
+model InventoryBatch {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  batchNo    String
+  expiryDate DateTime
+  quantity   Int      @default(0)
+  mrp        Float    @default(0)
+  cost       Float    @default(0)
+  reorderLevel Int    @default(10)
+  createdAt  DateTime @default(now())
+
+  @@index([expiryDate])
+  @@index([productId])
+}
+
+model Order {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  total      Float    @default(0)
+  status     String   @default("COMPLETED")
+  createdAt  DateTime @default(now())
+
+  items OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+}
+
+model Campaign {
+  id          String            @id @default(cuid())
+  name        String
+  platform    CampaignPlatform
+  budget      Float             @default(0)
+  spend       Float             @default(0)
+  leads       Int               @default(0)
+  conversions Int               @default(0)
+  startDate   DateTime?
+  endDate     DateTime?
+  status      String            @default("ACTIVE")
+  createdAt   DateTime          @default(now())
+}
+
+model ContentPost {
+  id          String     @id @default(cuid())
+  title       String
+  type        String     @default("BLOG") // BLOG | CAPTION | AD_COPY | COMMUNITY
+  platform    String?
+  body        String
+  status      PostStatus @default(DRAFT)
+  scheduledAt DateTime?
+  createdAt   DateTime   @default(now())
+}
+
+model LicenceSOP {
+  id          String       @id @default(cuid())
+  title       String
+  type        LicenceType
+  licenceNo   String?
+  authority   String?
+  issueDate   DateTime?
+  expiryDate  DateTime?
+  documentUrl String?
+  status      String       @default("ACTIVE")
+  createdAt   DateTime     @default(now())
+
+  trainingModules TrainingModule[]
+}
+
+model TrainingModule {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  videoUrl    String?
+  sopId       String?
+  sop         LicenceSOP? @relation(fields: [sopId], references: [id])
+  quiz        Json?    // { questions: [{q, options[], answerIndex}] }
+  createdAt   DateTime @default(now())
+
+  records   TrainingRecord[]
+  docs      TrainingDoc[]
+}
+
+model TrainingDoc {
+  id        String         @id @default(cuid())
+  moduleId  String
+  module    TrainingModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product?       @relation(fields: [productId], references: [id])
+  title     String
+  url       String
+}
+
+model TrainingRecord {
+  id         String         @id @default(cuid())
+  moduleId   String
+  module     TrainingModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     TrainingStatus @default(NOT_STARTED)
+  score      Int?
+  completedAt DateTime?
+
+  @@unique([moduleId, userId])
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  moduleId  String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score     Int
+  total     Int
+  createdAt DateTime @default(now())
+}
+
+model GovtInspection {
+  id          String           @id @default(cuid())
+  inspector   String
+  designation String?
+  department  String?
+  scheduledAt DateTime?
+  notes       String?
+  status      InspectionStatus @default(OPEN)
+  createdAt   DateTime         @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  leadId    String?
+  lead      Lead?    @relation(fields: [leadId], references: [id])
+  action    String
+  entity    String?
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String?
+  user      User?            @relation(fields: [userId], references: [id])
+  type      NotificationType @default(GENERAL)
+  title     String
+  message   String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+}
