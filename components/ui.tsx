@@ -11,7 +11,36 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   );
 }
 
-export function KpiCard({ title, value, sub, icon, gradient }: { title: string; value: ReactNode; sub?: string; icon?: ReactNode; gradient: string }) {
+export function KpiCard({
+  title, value, sub, trend, icon, iconClass = "bg-indigo-500/10 text-indigo-500 dark:bg-indigo-500/15 dark:text-indigo-400",
+}: {
+  title: string; value: ReactNode; sub?: string; trend?: string; icon?: ReactNode; iconClass?: string;
+}) {
+  return (
+    <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{title}</p>
+        {icon && <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconClass}`}>{icon}</div>}
+      </div>
+      <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums mt-2">{value}</p>
+      <div className="flex items-center justify-between mt-1.5 gap-2">
+        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{sub}</p>
+        {trend && (
+          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${
+            trend.startsWith("+") || trend === "On track"
+              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              : trend === "Needs action"
+                ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                : "bg-slate-500/10 text-slate-500 dark:text-slate-400"
+          }`}>{trend}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// @deprecated gradient card kept for backward compat
+export function KpiCardGradient({ title, value, sub, icon, gradient }: { title: string; value: ReactNode; sub?: string; icon?: ReactNode; gradient: string }) {
   return (
     <div className={`relative overflow-hidden rounded-xl p-5 text-white ${gradient} shadow-lg`}>
       <div className="absolute -right-4 -top-4 opacity-20">{icon}</div>

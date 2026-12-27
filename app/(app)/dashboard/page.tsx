@@ -7,18 +7,48 @@ import {
   PieChart, Pie, Cell, BarChart, Bar, Legend,
 } from "recharts";
 import { KpiCard, Card, Badge, Spinner } from "@/components/ui";
-import { Users, UserCheck, Bell, AlertTriangle, CalendarClock, GraduationCap, FileWarning, Plus, Wallet } from "lucide-react";
+import {
+  Users, UserCheck, Bell, AlertTriangle, CalendarClock, GraduationCap,
+  FileWarning, Plus, Wallet, ArrowRight, TrendingUp, Phone,
+} from "lucide-react";
 
 const SOURCE_COLORS: Record<string, string> = {
   FACEBOOK: "#6366f1", INSTAGRAM: "#ec4899", GOOGLE_ADS: "#f59e0b", WEBSITE: "#10b981", MANUAL: "#8b5cf6",
+};
+const SOURCE_LABELS: Record<string, string> = {
+  FACEBOOK: "Facebook", INSTAGRAM: "Instagram", GOOGLE_ADS: "Google Ads", WEBSITE: "Website", MANUAL: "Manual",
 };
 const STAGE_COLORS: Record<string, string> = {
   NEW: "#94a3b8", ASSIGNED: "#3b82f6", CONTACTED: "#8b5cf6", FOLLOW_UP: "#f59e0b", NEGOTIATION: "#f97316", CONVERTED: "#10b981",
 };
 
+function useDark() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+    const obs = new MutationObserver(() => setDark(document.documentElement.classList.contains("dark")));
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
+  return dark;
+}
+
+function tooltipStyle(dark: boolean) {
+  return {
+    backgroundColor: dark ? "#0F172A" : "#FFFFFF",
+    border: `1px solid ${dark ? "rgba(51,65,85,0.8)" : "#E2E8F0"}`,
+    borderRadius: 12,
+    boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
+    fontSize: 12,
+    color: dark ? "#E2E8F0" : "#1E293B",
+  };
+}
+
 export default function DashboardPage() {
   const [data, setData] = useState<any>(null);
   const [role, setRole] = useState<string>("");
+  const dark = useDark();
+  const gridStroke = dark ? "#1E293B" : "#E2E8F0";
 
   useEffect(() => {
     fetch("/api/auth/me").then((r) => r.json()).then((d) => setRole(d.user?.role || ""));
@@ -27,81 +57,166 @@ export default function DashboardPage() {
 
   if (!data) return <div className="flex justify-center py-20"><Spinner /></div>;
   const k = data.kpis;
+  const canManage = role === "OWNER" || role === "MANAGER";
+  const totalLeads = data.sources.reduce((s: number, x: any) => s + x.count, 0);
 
   return (
-    <div className="space-y-6">
-      {/* KPI cards */}
+    <div className="space-y-5">
+      {/* ===== Row 1: six sleek KPI cards ===== */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-        <KpiCard title="Total Leads" value={k.totalLeads} gradient="kpi-gradient-1" icon={<Users size={56} />} sub={`${k.conversionRate}% conversion`} />
-        <KpiCard title="Converted" value={k.convertedLeads} gradient="kpi-gradient-2" icon={<UserCheck size={56} />} sub="Customers created" />
-        <KpiCard title="Pending Follow-ups" value={k.pendingFollowUps} gradient="kpi-gradient-3" icon={<Bell size={56} />} sub="Due reminders" />
-        <KpiCard title="Low Stock" value={k.lowStock} gradient="kpi-gradient-4" icon={<AlertTriangle size={56} />} sub="Below reorder level" />
-        <KpiCard title="Expiry (90d)" value={k.expiringSoon} gradient="kpi-gradient-5" icon={<CalendarClock size={56} />} sub="Batches expiring" />
-        <KpiCard title="Training Done" value={`${k.trainingPct}%`} gradient="kpi-gradient-6" icon={<GraduationCap size={56} />} sub="Completion rate" />
+        <KpiCard title="Total Leads" value={k.totalLeads} sub={`${k.conversionRate}% conversion`} trend="On track" icon={<Users size={15} />} iconClass="bg-indigo-500/10 text-indigo-500 dark:bg-indigo-500/15 dark:text-indigo-400" />
+        <KpiCard title="Converted" value={k.convertedLeads} sub="Customers created" trend="+12%" icon={<UserCheck size={15} />} iconClass="bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/15 dark:text-emerald-400" />
+        <KpiCard title="Pending Follow-ups" value={k.pendingFollowUps} sub="Due reminders" trend={k.pendingFollowUps > 5 ? "Needs action" : "On track"} icon={<Bell size={15} />} iconClass="bg-amber-500/10 text-amber-500 dark:bg-amber-500/15 dark:text-amber-400" />
+        <KpiCard title="Low Stock" value={k.lowStock} sub="Below reorder" trend={k.lowStock > 0 ? "Needs action" : "On track"} icon={<AlertTriangle size={15} />} iconClass="bg-rose-500/10 text-rose-500 dark:bg-rose-500/15 dark:text-rose-400" />
+        <KpiCard title="Expiry (90d)" value={k.expiringSoon} sub="Batches expiring" trend={k.expiringSoon > 0 ? "Needs action" : "On track"} icon={<CalendarClock size={15} />} iconClass="bg-red-500/10 text-red-500 dark:bg-red-500/15 dark:text-red-400" />
+        <KpiCard title="Training Done" value={`${k.trainingPct}%`} sub="Completion rate" trend="On track" icon={<GraduationCap size={15} />} iconClass="bg-violet-500/10 text-violet-500 dark:bg-violet-500/15 dark:text-violet-400" />
       </div>
 
-      {(role === "OWNER" || role === "MANAGER") && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <KpiCard title="Revenue (30d)" value={`₹${k.totalRevenue.toLocaleString("en-IN")}`} gradient="kpi-gradient-2" icon={<Wallet size={56} />} sub="From orders" />
-          <KpiCard title="Licence Renewals" value={k.licenceRenewals} gradient="kpi-gradient-3" icon={<FileWarning size={56} />} sub="Expiring within 180 days" />
-          <Link href="/leads" className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white p-5 flex items-center gap-3 shadow-lg transition-colors">
-            <Plus size={28} />
-            <div><p className="font-semibold">Quick Action</p><p className="text-sm text-indigo-200">Add New Lead / Follow-up</p></div>
-          </Link>
-        </div>
-      )}
-
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="lg:col-span-2 p-5">
-          <h3 className="font-semibold mb-4">Lead Conversion Trend (30 days)</h3>
-          <div className="h-64">
+      {/* ===== Row 2: bento row ===== */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Revenue */}
+        <Card className="p-4 flex items-center gap-4">
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Revenue — 30d</p>
+            <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums mt-1">
+              ₹{k.totalRevenue.toLocaleString("en-IN")}
+            </p>
+            <span className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+              <TrendingUp size={11} /> +18.4%
+            </span>
+          </div>
+          <div className="w-24 h-14 shrink-0">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data.trend}>
+              <AreaChart data={data.salesTrend}>
                 <defs>
-                  <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} /><stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                  <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#10B981" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="#10B981" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(d) => d.slice(5)} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-                <Tooltip />
-                <Area type="monotone" dataKey="leads" stroke="#6366f1" fill="url(#g1)" name="Leads" />
-                <Area type="monotone" dataKey="converted" stroke="#10b981" fill="transparent" name="Converted" />
+                <Area type="monotone" dataKey="revenue" stroke="#10B981" strokeWidth={2} fill="url(#spark)" isAnimationActive animationDuration={1200} dot={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </Card>
 
-        <Card className="p-5">
-          <h3 className="font-semibold mb-4">Lead Sources</h3>
-          <div className="h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={data.sources} dataKey="count" nameKey="source" innerRadius={50} outerRadius={80} paddingAngle={3}>
-                  {data.sources.map((s: any) => <Cell key={s.source} fill={SOURCE_COLORS[s.source] || "#94a3b8"} />)}
-                </Pie>
-                <Tooltip />
-                <Legend formatter={(v) => <span className="text-xs">{v}</span>} />
-              </PieChart>
-            </ResponsiveContainer>
+        {/* Licence renewals */}
+        <Card className="p-4 flex items-center gap-4">
+          <div className="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-500 dark:bg-amber-500/15 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <FileWarning size={18} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Licence Renewals</p>
+            <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums mt-1">
+              {k.licenceRenewals} <span className="text-sm font-medium text-slate-500">Expiring</span>
+            </p>
+            <div className="flex items-center gap-2 mt-1.5">
+              <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full">Within 180 days</span>
+              {canManage && <Link href="/compliance" className="text-[11px] text-indigo-500 hover:underline">View SOP →</Link>}
+            </div>
+          </div>
+        </Card>
+
+        {/* Quick actions */}
+        <Card className="p-4">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">Quick Actions</p>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/leads" className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-3 py-2 transition-colors"><Plus size={13} /> New Lead</Link>
+            <Link href="/leads" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium px-3 py-2 transition-colors"><Phone size={13} /> Follow-up</Link>
+            {canManage && <Link href="/inventory" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium px-3 py-2 transition-colors"><Plus size={13} /> Add Stock</Link>}
           </div>
         </Card>
       </div>
 
+      {/* ===== Row 3: trend chart + sources donut ===== */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Pipeline summary */}
+        <Card className="lg:col-span-2 p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-semibold text-slate-900 dark:text-white">Lead Conversion Trend</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Last 30 days · leads vs conversions</p>
+            </div>
+            <div className="flex items-center gap-4 text-xs">
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-indigo-500" /> Total Leads</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Converted</span>
+            </div>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={data.trend} margin={{ top: 5, right: 8, left: -18, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="gLeads" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#6366F1" stopOpacity={0.2} />
+                    <stop offset="100%" stopColor="#6366F1" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="gConv" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#10B981" stopOpacity={0.2} />
+                    <stop offset="100%" stopColor="#10B981" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="0" stroke={gridStroke} vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: dark ? "#64748B" : "#94A3B8" }} tickFormatter={(d) => d.slice(5)} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: dark ? "#64748B" : "#94A3B8" }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={tooltipStyle(dark)} labelStyle={{ color: dark ? "#94A3B8" : "#64748B" }} itemStyle={{ padding: 0 }} />
+                <Area type="monotone" dataKey="leads" stroke="#6366F1" strokeWidth={2} fill="url(#gLeads)" name="Total Leads" isAnimationActive animationDuration={1200} dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
+                <Area type="monotone" dataKey="converted" stroke="#10B981" strokeWidth={2} fill="url(#gConv)" name="Converted" isAnimationActive animationDuration={1200} dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+
+        {/* Sources donut */}
         <Card className="p-5">
-          <h3 className="font-semibold mb-4">Pipeline</h3>
+          <h3 className="font-semibold text-slate-900 dark:text-white mb-1">Lead Sources</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">Distribution across channels</p>
+          <div className="flex items-center gap-2">
+            <div className="relative w-36 h-36 shrink-0 mx-auto">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={data.sources} dataKey="count" nameKey="source"
+                    innerRadius={44} outerRadius={64} paddingAngle={3}
+                    cornerRadius={6} strokeWidth={0}
+                    isAnimationActive animationDuration={1200}
+                  >
+                    {data.sources.map((s: any) => <Cell key={s.source} fill={SOURCE_COLORS[s.source] || "#94a3b8"} />)}
+                  </Pie>
+                  <Tooltip contentStyle={tooltipStyle(dark)} formatter={(v: any, n: any) => [v, SOURCE_LABELS[n] || n]} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span className="text-xl font-bold text-slate-900 dark:text-white tabular-nums">{totalLeads}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">Total Leads</span>
+              </div>
+            </div>
+            <div className="flex-1 space-y-2 min-w-0">
+              {data.sources.map((s: any) => (
+                <div key={s.source} className="flex items-center gap-2 text-xs">
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: SOURCE_COLORS[s.source] || "#94a3b8" }} />
+                  <span className="text-slate-600 dark:text-slate-300 truncate flex-1">{SOURCE_LABELS[s.source] || s.source}</span>
+                  <span className="text-slate-400 tabular-nums">{s.count} ({totalLeads ? Math.round((s.count / totalLeads) * 100) : 0}%)</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* ===== Row 4: pipeline + activity ===== */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <Card className="p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-slate-900 dark:text-white">Pipeline</h3>
+            <Link href="/leads" className="text-xs text-indigo-500 hover:underline flex items-center gap-1">View all <ArrowRight size={11} /></Link>
+          </div>
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.stages} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10 }} />
-                <YAxis type="category" dataKey="stage" width={90} tick={{ fontSize: 10 }} />
-                <Tooltip />
-                <Bar dataKey="count" radius={[0, 4, 4, 0]}>
+              <BarChart data={data.stages} layout="vertical" margin={{ left: 8, right: 16 }}>
+                <CartesianGrid strokeDasharray="0" stroke={gridStroke} horizontal={false} />
+                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10, fill: dark ? "#64748B" : "#94A3B8" }} axisLine={false} tickLine={false} />
+                <YAxis type="category" dataKey="stage" width={78} tick={{ fontSize: 10, fill: dark ? "#94A3B8" : "#64748B" }} axisLine={false} tickLine={false} tickFormatter={(v) => STAGES.find((s) => s.id === v)?.label || v} />
+                <Tooltip contentStyle={tooltipStyle(dark)} cursor={{ fill: "rgba(99,102,241,0.06)" }} />
+                <Bar dataKey="count" radius={[0, 6, 6, 0]} isAnimationActive animationDuration={1200}>
                   {data.stages.map((s: any) => <Cell key={s.stage} fill={STAGE_COLORS[s.stage] || "#94a3b8"} />)}
                 </Bar>
               </BarChart>
@@ -109,19 +224,18 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        {/* Recent activity */}
         <Card className="lg:col-span-2 p-5">
-          <h3 className="font-semibold mb-4">Recent Activity</h3>
-          <div className="space-y-3 max-h-64 overflow-y-auto">
+          <h3 className="font-semibold text-slate-900 dark:text-white mb-4">Recent Activity</h3>
+          <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
             {data.activity.map((a: any) => (
               <div key={a.id} className="flex items-start gap-3 text-sm">
                 <div className="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-slate-700 dark:text-slate-300">
-                    <span className="font-medium">{a.action.replace(/_/g, " ").toLowerCase()}</span>
+                    <span className="font-medium capitalize">{a.action.replace(/_/g, " ").toLowerCase()}</span>
                     {a.detail && <span className="text-slate-500 dark:text-slate-400"> — {a.detail}</span>}
                   </p>
-                  <p className="text-xs text-slate-400">{a.user?.name || "System"} · {new Date(a.createdAt).toLocaleString("en-IN")}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">{a.user?.name || "System"} · {new Date(a.createdAt).toLocaleString("en-IN")}</p>
                 </div>
               </div>
             ))}
@@ -130,27 +244,32 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      {/* Campaign ROI mini */}
-      {(role === "OWNER" || role === "MANAGER") && (
+      {/* ===== Campaign performance ===== */}
+      {canManage && (
         <Card className="p-5">
-          <h3 className="font-semibold mb-4">Campaign Performance</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-slate-900 dark:text-white">Campaign Performance</h3>
+            <Link href="/marketing" className="text-xs text-indigo-500 hover:underline flex items-center gap-1">Marketing <ArrowRight size={11} /></Link>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {data.campaigns.map((c: any) => {
-              const roi = c.spend > 0 ? ((c.conversions / c.spend) * 1000).toFixed(1) : "0";
-              return (
-                <div key={c.name} className="rounded-lg border border-slate-200 dark:border-slate-700 p-3">
-                  <p className="text-xs font-medium text-slate-500 truncate">{c.name}</p>
-                  <div className="flex items-center justify-between mt-2">
-                    <span className="text-sm font-bold">{c.leads} leads</span>
-                    <Badge color={c.conversions > 0 ? "green" : "slate"}>{c.conversions} conv</Badge>
-                  </div>
-                  <p className="text-xs text-slate-400 mt-1">Spend ₹{c.spend.toLocaleString("en-IN")} · ROI {roi}/₹1k</p>
+            {data.campaigns.map((c: any) => (
+              <div key={c.name} className="rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/40 p-3.5 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">{c.name}</p>
+                <div className="flex items-center justify-between mt-2.5">
+                  <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">{c.leads} leads</span>
+                  <Badge color={c.conversions > 0 ? "green" : "slate"}>{c.conversions} conv</Badge>
                 </div>
-              );
-            })}
+                <p className="text-[11px] text-slate-400 mt-1.5">Spend ₹{c.spend.toLocaleString("en-IN")} · {c.leads ? ((c.conversions / c.leads) * 100).toFixed(1) : 0}% rate</p>
+              </div>
+            ))}
           </div>
         </Card>
       )}
     </div>
   );
 }
+
+const STAGES = [
+  { id: "NEW", label: "New" }, { id: "ASSIGNED", label: "Assigned" }, { id: "CONTACTED", label: "Contacted" },
+  { id: "FOLLOW_UP", label: "Follow-up" }, { id: "NEGOTIATION", label: "Negotiation" }, { id: "CONVERTED", label: "Converted" },
+];

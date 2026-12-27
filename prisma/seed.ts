@@ -137,16 +137,35 @@ async function main() {
     ["Suresh Yadav", "+91 94120 77889", "suresh.y@gmail.com", LeadSource.WEBSITE, LeadStage.NEW, "Enquiry about generic medicines", 0, -1],
     ["Neha Gupta", "+91 98110 99001", "neha.g@gmail.com", LeadSource.INSTAGRAM, LeadStage.NEW, "Question about franchise fees", 0, -1],
     ["Amitabh Tiwari", "+91 99350 11223", "amit.t@gmail.com", LeadSource.GOOGLE_ADS, LeadStage.ASSIGNED, "Distributor tie-up enquiry", 0, 0],
+    // Historical leads spread across the last ~30 days for realistic trend charts
+    ["Manoj Bhatt", "+91 98250 33445", "manoj.b@gmail.com", LeadSource.FACEBOOK, LeadStage.CONVERTED, "Regular monthly supply", 88000, 0],
+    ["Lakshmi Nair", "+91 98470 66778", "lakshmi.n@gmail.com", LeadSource.WEBSITE, LeadStage.NEGOTIATION, "Quote for clinic supply", 52000, 1],
+    ["Deepak Joshi", "+91 90040 88990", "deepak.j@gmail.com", LeadSource.GOOGLE_ADS, LeadStage.FOLLOW_UP, "Follow-up on stockist rates", 0, 0],
+    ["Ayesha Khan", "+91 98111 22334", "ayesha.k@gmail.com", LeadSource.INSTAGRAM, LeadStage.CONTACTED, "Asked about franchise", 0, 1],
+    ["Ramesh Iyer", "+91 98460 44556", "ramesh.i@gmail.com", LeadSource.MANUAL, LeadStage.CONVERTED, "Converted - weekly orders", 64000, 1],
+    ["Sunita Devi", "+91 94120 66778", "sunita.d@gmail.com", LeadSource.WEBSITE, LeadStage.NEW, "Enquiry for generic substitutes", 0, -1],
+    ["Vivek Anand", "+91 98100 88990", "vivek.a@gmail.com", LeadSource.FACEBOOK, LeadStage.ASSIGNED, "Pharmacy chain partnership", 0, 0],
+    ["Geeta Sharma", "+91 98220 11112", "geeta.s@gmail.com", LeadSource.GOOGLE_ADS, LeadStage.CONTACTED, "Interested in bulk pricing", 0, 1],
+    ["Nitin Rao", "+91 90040 33334", "nitin.r@gmail.com", LeadSource.INSTAGRAM, LeadStage.NEW, "Asked for catalogue", 0, -1],
+    ["Pallavi Singh", "+91 98765 55556", "pallavi.s@gmail.com", LeadSource.MANUAL, LeadStage.FOLLOW_UP, "Negotiating payment terms", 0, 0],
+    ["Harish Kumar", "+91 98110 77778", "harish.k@gmail.com", LeadSource.WEBSITE, LeadStage.CONVERTED, "Converted - hospital supply", 150000, 1],
+    ["Shilpa Joshi", "+91 98200 99990", "shilpa.j@gmail.com", LeadSource.FACEBOOK, LeadStage.NEGOTIATION, "Finalizing annual contract", 210000, 0],
   ] as const;
 
+  // Deterministic spread of creation dates across the last ~29 days (index-aligned)
+  const leadAgeDays = [28, 27, 25, 24, 22, 21, 19, 18, 16, 15, 13, 12, 10, 9, 7, 6, 5, 4, 3, 2, 1, 26, 20, 17, 11, 8, 23, 14, 29, 19, 10, 5, 27, 16, 3, 1, 25, 12, 6, 2, 28, 15, 9, 4, 21, 13, 7, 30, 18, 11, 5, 1, 26, 8, 2];
+
   const leads = [];
-  for (const [name, phone, email, source, stage, requirement, quote, assigneeIdx] of leadSeeds) {
+  for (let i = 0; i < leadSeeds.length; i++) {
+    const [name, phone, email, source, stage, requirement, quote, assigneeIdx] = leadSeeds[i];
+    const createdAt = new Date(Date.now() - (leadAgeDays[i % leadAgeDays.length] ?? i) * 864e5 - (i % 8) * 36e5);
     const lead = await prisma.lead.create({
       data: {
         name, phone, email, source, stage, requirement,
         quoteAmount: quote > 0 ? quote : null,
         assignedToId: assigneeIdx >= 0 ? employees[assigneeIdx].id : null,
         sourceRef: `${source.toLowerCase()}-${Math.floor(Math.random() * 9000 + 1000)}`,
+        createdAt,
       },
     });
     leads.push(lead);
@@ -201,21 +220,30 @@ async function main() {
   await prisma.lead.update({ where: { id: leads[10].id }, data: { customerId: customers[0].id } });
   await prisma.lead.update({ where: { id: leads[11].id }, data: { customerId: customers[1].id } });
 
-  // Orders
-  for (let i = 0; i < customers.length; i++) {
-    const order = await prisma.order.create({
+  // Orders — spread across the last 30 days for a realistic revenue trend
+  const orderPlan: [number, number, number][] = [
+    // [customerIdx, daysAgo, total]
+    [0, 27, 42000], [1, 24, 38500], [2, 21, 51000], [3, 19, 29800],
+    [0, 16, 47500], [1, 13, 40200], [2, 10, 56000], [3, 8, 33500],
+    [0, 5, 48900], [1, 3, 41800], [2, 1, 62000], [3, 0, 36000],
+    [0, 28, 38000], [1, 23, 35000], [2, 18, 47000], [3, 14, 31000],
+    [0, 9, 44000], [1, 6, 39000], [2, 2, 54000], [3, 0, 33000],
+  ];
+  for (const [custIdx, daysAgo, total] of orderPlan) {
+    const createdAt = new Date(Date.now() - daysAgo * 864e5 - Math.floor(Math.random() * 10) * 36e5);
+    await prisma.order.create({
       data: {
-        customerId: customers[i].id,
-        total: 15000 + i * 8500,
+        customerId: customers[custIdx].id,
+        total,
+        createdAt,
         items: {
           create: [
-            { productId: products[i * 3].id, quantity: 20, price: products[i * 3].price },
-            { productId: products[(i * 3 + 4) % products.length].id, quantity: 15, price: products[(i * 3 + 4) % products.length].price },
+            { productId: products[(custIdx * 3) % products.length].id, quantity: 15 + (custIdx * 5) % 20, price: products[(custIdx * 3) % products.length].price },
+            { productId: products[(custIdx * 3 + 4) % products.length].id, quantity: 10 + custIdx * 3, price: products[(custIdx * 3 + 4) % products.length].price },
           ],
         },
       },
     });
-    void order;
   }
 
   // ---------- Campaigns ----------
