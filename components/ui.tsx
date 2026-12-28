@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`bg-white/80 dark:bg-[#111113]/80 backdrop-blur-md rounded-2xl border border-white/70 dark:border-white/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.08)] ${className}`}>
+    <div className={`bg-white rounded-2xl border border-brand-line shadow-[0_2px_12px_rgba(30,25,22,0.04)] ${className}`}>
       {children}
     </div>
   );

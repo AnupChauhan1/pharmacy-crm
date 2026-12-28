@@ -5,45 +5,12 @@
 :root {
   color-scheme: light;
 }
-.dark {
-  color-scheme: dark;
-}
 
 body {
-  @apply text-slate-800 dark:text-slate-100 antialiased;
-  font-family: var(--font-poppins), "Poppins", system-ui, sans-serif;
-}
-
-/* Ambient multi-tone glow washes (light mode) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60rem 40rem at -10% -10%, rgba(99, 102, 241, 0.10), transparent 60%),
-    radial-gradient(50rem 36rem at 110% -5%, rgba(244, 114, 182, 0.08), transparent 60%),
-    radial-gradient(55rem 40rem at -15% 105%, rgba(52, 211, 153, 0.08), transparent 60%),
-    radial-gradient(50rem 36rem at 105% 100%, rgba(251, 191, 36, 0.07), transparent 60%),
-    linear-gradient(180deg, #F8FAFC 0%, #FAFBFD 100%);
-}
-.dark body::before {
-  background:
-    radial-gradient(60rem 40rem at -10% -10%, rgba(99, 102, 241, 0.07), transparent 60%),
-    radial-gradient(50rem 36rem at 110% -5%, rgba(244, 114, 182, 0.05), transparent 60%),
-    radial-gradient(55rem 40rem at -15% 105%, rgba(52, 211, 153, 0.05), transparent 60%),
-    radial-gradient(50rem 36rem at 105% 100%, rgba(251, 191, 36, 0.04), transparent 60%),
-    linear-gradient(180deg, #09090B 0%, #0C0C0E 100%);
+  @apply bg-brand-cream text-slate-800 antialiased;
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { @apply bg-slate-300 dark:bg-slate-700 rounded-full; }
+::-webkit-scrollbar-thumb { @apply bg-slate-300 rounded-full; }
 ::-webkit-scrollbar-track { background: transparent; }
-
-.kpi-gradient-1 { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
-.kpi-gradient-2 { background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%); }
-.kpi-gradient-3 { background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%); }
-.kpi-gradient-4 { background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%); }
-.kpi-gradient-5 { background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%); }
-.kpi-gradient-6 { background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%); }

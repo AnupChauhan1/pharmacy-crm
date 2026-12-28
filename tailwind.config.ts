@@ -10,13 +10,16 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-poppins)", "Poppins", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
       },
       colors: {
-        bg: "#FAFAFA",
-        card: "#FFFFFF",
-        darkbg: "#09090B",
-        darkcard: "#111113",
+        brand: {
+          orange: "#F26522",
+          peach: "#FFF3EC",
+          espresso: "#1E1916",
+          cream: "#F7F4F0",
+          line: "#ECE7E1",
+        },
       },
     },
   },
