@@ -10,8 +10,31 @@
 }
 
 body {
-  @apply bg-bg dark:bg-darkbg text-slate-800 dark:text-slate-100 antialiased;
+  @apply text-slate-800 dark:text-slate-100 antialiased;
   font-family: var(--font-poppins), "Poppins", system-ui, sans-serif;
+}
+
+/* Ambient multi-tone glow washes (light mode) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at -10% -10%, rgba(99, 102, 241, 0.10), transparent 60%),
+    radial-gradient(50rem 36rem at 110% -5%, rgba(244, 114, 182, 0.08), transparent 60%),
+    radial-gradient(55rem 40rem at -15% 105%, rgba(52, 211, 153, 0.08), transparent 60%),
+    radial-gradient(50rem 36rem at 105% 100%, rgba(251, 191, 36, 0.07), transparent 60%),
+    linear-gradient(180deg, #F8FAFC 0%, #FAFBFD 100%);
+}
+.dark body::before {
+  background:
+    radial-gradient(60rem 40rem at -10% -10%, rgba(99, 102, 241, 0.07), transparent 60%),
+    radial-gradient(50rem 36rem at 110% -5%, rgba(244, 114, 182, 0.05), transparent 60%),
+    radial-gradient(55rem 40rem at -15% 105%, rgba(52, 211, 153, 0.05), transparent 60%),
+    radial-gradient(50rem 36rem at 105% 100%, rgba(251, 191, 36, 0.04), transparent 60%),
+    linear-gradient(180deg, #09090B 0%, #0C0C0E 100%);
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
