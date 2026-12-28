@@ -33,13 +33,13 @@ export default function BrandsPage() {
                     <h3 className="font-semibold">{b.name}</h3>
                     <p className="text-xs text-slate-500">{b.manufacturer}</p>
                   </div>
-                  <Badge color="blue">{b._count.products} products</Badge>
+                  <Badge color="stone">{b._count.products} products</Badge>
                 </div>
                 <div className="mt-3 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
                   {b.contactName && <p>{b.contactName}</p>}
                   {b.contactPhone && <p className="flex items-center gap-2"><Phone size={13} className="text-slate-400" />{b.contactPhone}</p>}
                   {b.contactEmail && <p className="flex items-center gap-2"><Mail size={13} className="text-slate-400" />{b.contactEmail}</p>}
-                  {b.website && <p className="flex items-center gap-2 text-indigo-600"><Globe size={13} />{b.website}</p>}
+                  {b.website && <p className="flex items-center gap-2 text-brand-orange"><Globe size={13} />{b.website}</p>}
                 </div>
                 {b._count.docs > 0 && <p className="text-xs text-slate-400 mt-3 flex items-center gap-1"><FileText size={12} />{b._count.docs} document(s)</p>}
               </div>
@@ -71,7 +71,7 @@ function BrandDrawer({ brand, onClose }: any) {
       <h4 className="font-semibold text-sm mb-2">Documents / Certificates</h4>
       <div className="space-y-2">
         {brand.docs.map((d: any) => (
-          <a key={d.id} href={d.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-indigo-600 hover:underline">
+          <a key={d.id} href={d.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-brand-orange hover:text-[#EA580C]">
             <FileText size={14} /> {d.title}
           </a>
         ))}

@@ -51,7 +51,7 @@ export default function SettingsPage() {
       {/* Users & Roles */}
       <Card className="p-5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold flex items-center gap-2"><ShieldCheck size={18} className="text-indigo-500" /> Users & Roles</h3>
+          <h3 className="font-semibold flex items-center gap-2"><ShieldCheck size={18} className="text-brand-orange" /> Users & Roles</h3>
           {role === "OWNER" && <Button onClick={() => setAddOpen(true)}><Plus size={16} /> Add User</Button>}
         </div>
         {loading ? <Spinner /> : (
@@ -65,13 +65,13 @@ export default function SettingsPage() {
                   <tr key={u.id}>
                     <td className="px-4 py-3 font-medium">{u.name}</td>
                     <td className="px-4 py-3 text-slate-500">{u.email}</td>
-                    <td className="px-4 py-3"><Badge color={u.role === "OWNER" ? "purple" : u.role === "MANAGER" ? "blue" : "slate"}>{u.role}</Badge></td>
+                    <td className="px-4 py-3"><Badge color={u.role === "OWNER" ? "stone" : u.role === "MANAGER" ? "blue" : "slate"}>{u.role}</Badge></td>
                     <td className="px-4 py-3 text-slate-500">{u.phone || "—"}</td>
                     <td className="px-4 py-3"><Badge color={u.active ? "green" : "red"}>{u.active ? "Active" : "Inactive"}</Badge></td>
                     <td className="px-4 py-3">{u._count?.assignedLeads || 0}</td>
                     <td className="px-4 py-3">
                       {role === "OWNER" && u.role !== "OWNER" && (
-                        <button onClick={() => toggleActive(u)} className="text-xs text-indigo-600 hover:underline">{u.active ? "Deactivate" : "Activate"}</button>
+                        <button onClick={() => toggleActive(u)} className="text-xs text-brand-orange hover:text-[#EA580C] font-medium">{u.active ? "Deactivate" : "Activate"}</button>
                       )}
                     </td>
                   </tr>
@@ -84,7 +84,7 @@ export default function SettingsPage() {
 
       {/* Permissions matrix */}
       <Card className="p-5">
-        <h3 className="font-semibold mb-4 flex items-center gap-2"><ShieldCheck size={18} className="text-indigo-500" /> Permissions Matrix</h3>
+        <h3 className="font-semibold mb-4 flex items-center gap-2"><ShieldCheck size={18} className="text-brand-orange" /> Permissions Matrix</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
@@ -107,7 +107,7 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Integrations */}
         <Card className="p-5">
-          <h3 className="font-semibold mb-4 flex items-center gap-2"><KeyRound size={18} className="text-indigo-500" /> Integrations</h3>
+          <h3 className="font-semibold mb-4 flex items-center gap-2"><KeyRound size={18} className="text-brand-orange" /> Integrations</h3>
           <div className="space-y-4 text-sm">
             {[
               ["OpenAI API", process.env.NEXT_PUBLIC_OPENAI_SET ? "sk-••••••••••••••••" : "Not configured (template fallback)"],
@@ -131,7 +131,7 @@ export default function SettingsPage() {
 
         {/* Notifications */}
         <Card className="p-5">
-          <h3 className="font-semibold mb-4 flex items-center gap-2"><Bell size={18} className="text-indigo-500" /> Notification & Alert Preferences</h3>
+          <h3 className="font-semibold mb-4 flex items-center gap-2"><Bell size={18} className="text-brand-orange" /> Notification & Alert Preferences</h3>
           <div className="space-y-3 text-sm">
             {[
               ["Low stock alerts", "Notified when batch qty ≤ reorder level", true],

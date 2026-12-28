@@ -25,7 +25,7 @@ export default function ReportsPage() {
 
   const revenueByDay = (dash?.salesTrend || []).map((d: any) => ({ name: d.date.slice(5), revenue: d.revenue }));
   const sourceData = (dash?.sources || []).map((s: any) => ({ name: s.source.replace(/_/g, " "), value: s.count }));
-  const COLORS = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#8b5cf6"];
+  const COLORS = ["#F26522", "#1E1916", "#F59E0B", "#10B981", "#A8A29E"];
 
   // Employee leaderboard from lead counts
   const leaderboard = users
@@ -61,7 +61,7 @@ export default function ReportsPage() {
         </Card>
 
         <Card className="p-5">
-          <h3 className="font-semibold mb-4 flex items-center gap-2"><Users size={17} className="text-indigo-500" /> Lead Source Distribution</h3>
+          <h3 className="font-semibold mb-4 flex items-center gap-2"><Users size={17} className="text-brand-orange" /> Lead Source Distribution</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -85,8 +85,8 @@ export default function ReportsPage() {
               <div key={c.id} className="flex items-center gap-4">
                 <div className="w-36 truncate text-sm font-medium">{c.name}</div>
                 <div className="flex-1">
-                  <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${Math.min(100, (c.conversions / Math.max(1, c.leads)) * 500)}%` }} />
+                  <div className="h-2 rounded-full bg-brand-line overflow-hidden">
+                    <div className="h-full bg-brand-orange rounded-full" style={{ width: `${Math.min(100, (c.conversions / Math.max(1, c.leads)) * 500)}%` }} />
                   </div>
                 </div>
                 <div className="text-right text-xs text-slate-500 w-32">
@@ -103,9 +103,9 @@ export default function ReportsPage() {
           <div className="space-y-3">
             {leaderboard.map((e, i) => (
               <div key={e.name} className="flex items-center gap-3">
-                <span className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${i === 0 ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300" : "bg-slate-100 text-slate-500 dark:bg-slate-800"}`}>{i + 1}</span>
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${i === 0 ? "bg-brand-peach text-brand-orange" : "bg-[#F5F2EE] text-[#4A433E]"}`}>{i + 1}</span>
                 <span className="flex-1 text-sm font-medium">{e.name}</span>
-                <Badge color="blue">{e.leads} leads assigned</Badge>
+                <Badge color="stone">{e.leads} leads assigned</Badge>
               </div>
             ))}
             {leaderboard.length === 0 && <p className="text-sm text-slate-400">No employees</p>}
@@ -121,17 +121,17 @@ export default function ReportsPage() {
             <p className="text-2xl font-bold text-emerald-600">₹{(dash?.salesTrend || []).reduce((s: number, d: any) => s + d.revenue, 0).toLocaleString("en-IN")}</p>
             <p className="text-xs text-slate-500 mt-1">Total Revenue</p>
           </div>
-          <div className="rounded-lg bg-indigo-50 dark:bg-indigo-950/30 p-4 text-center">
-            <p className="text-2xl font-bold text-indigo-600">{dash?.kpis?.convertedLeads || 0}</p>
-            <p className="text-xs text-slate-500 mt-1">Conversions</p>
+          <div className="rounded-lg bg-brand-peach p-4 text-center">
+            <p className="text-2xl font-bold text-brand-espresso tabular-nums">{dash?.kpis?.convertedLeads || 0}</p>
+            <p className="text-xs text-[#6E665F] mt-1">Conversions</p>
           </div>
           <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 p-4 text-center">
             <p className="text-2xl font-bold text-amber-600">{campaigns.reduce((s: number, c: any) => s + c.spend, 0).toLocaleString("en-IN")}</p>
             <p className="text-xs text-slate-500 mt-1">Ad Spend (₹)</p>
           </div>
-          <div className="rounded-lg bg-purple-50 dark:bg-purple-950/30 p-4 text-center">
-            <p className="text-2xl font-bold text-purple-600">{campaigns.reduce((s: number, c: any) => s + c.leads, 0)}</p>
-            <p className="text-xs text-slate-500 mt-1">Campaign Leads</p>
+          <div className="rounded-lg bg-[#F5F2EE] p-4 text-center">
+            <p className="text-2xl font-bold text-brand-espresso tabular-nums">{campaigns.reduce((s: number, c: any) => s + c.leads, 0)}</p>
+            <p className="text-xs text-[#6E665F] mt-1">Campaign Leads</p>
           </div>
         </div>
       </Card>

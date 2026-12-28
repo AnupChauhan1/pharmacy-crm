@@ -49,10 +49,10 @@ export default function ProductsPage() {
                 <div onClick={() => setDetail(p)}>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="font-semibold text-slate-900 dark:text-white">{p.name}</h3>
-                      <p className="text-xs text-indigo-600 dark:text-indigo-400">{p.brand?.name || "Generic"}</p>
+                      <h3 className="font-semibold text-brand-espresso">{p.name}</h3>
+                      <p className="text-xs text-[#6E665F]">{p.brand?.name || "Generic"}</p>
                     </div>
-                    <span className="font-bold text-emerald-600">₹{p.price}</span>
+                    <span className="font-semibold text-brand-espresso tabular-nums">₹{p.price}</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-2 line-clamp-2"><span className="font-medium">Composition:</span> {p.composition || "—"}</p>
                   <div className="flex items-center gap-2 mt-3">
@@ -78,7 +78,7 @@ function ProductDrawer({ product, onClose }: any) {
     <Modal open onClose={onClose} title={product.name} wide>
       <div className="grid grid-cols-2 gap-4 text-sm mb-5">
         <div><p className="text-slate-500 text-xs">Brand</p><p className="font-medium">{product.brand?.name || "Generic"}</p></div>
-        <div><p className="text-slate-500 text-xs">Price (MRP)</p><p className="font-medium text-emerald-600">₹{product.price}</p></div>
+        <div><p className="text-slate-500 text-xs">Price (MRP)</p><p className="font-semibold text-brand-espresso tabular-nums">₹{product.price}</p></div>
         <div className="col-span-2"><p className="text-slate-500 text-xs">Composition / Salt</p><p>{product.composition || "—"}</p></div>
         <div className="col-span-2"><p className="text-slate-500 text-xs">Uses / Indications</p><p>{product.uses || "—"}</p></div>
         <div><p className="text-slate-500 text-xs">Dosage</p><p>{product.dosage || "—"}</p></div>

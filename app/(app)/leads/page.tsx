@@ -8,15 +8,15 @@ import {
 import { Card, Button, Modal, Field, Input, Select, Textarea, Badge, EmptyState, Spinner } from "@/components/ui";
 
 const STAGES = [
-  { id: "NEW", label: "New Lead", color: "bg-slate-400" },
-  { id: "ASSIGNED", label: "Assigned", color: "bg-blue-500" },
-  { id: "CONTACTED", label: "Contacted", color: "bg-violet-500" },
+  { id: "NEW", label: "New Lead", color: "bg-stone-400" },
+  { id: "ASSIGNED", label: "Assigned", color: "bg-sky-500" },
+  { id: "CONTACTED", label: "Contacted", color: "bg-brand-orange" },
   { id: "FOLLOW_UP", label: "Follow-up", color: "bg-amber-500" },
-  { id: "NEGOTIATION", label: "Negotiation", color: "bg-orange-500" },
+  { id: "NEGOTIATION", label: "Negotiation", color: "bg-orange-600" },
   { id: "CONVERTED", label: "Converted", color: "bg-emerald-500" },
 ];
 const SOURCES = ["FACEBOOK", "INSTAGRAM", "GOOGLE_ADS", "WEBSITE", "MANUAL"];
-const SOURCE_COLORS: Record<string, string> = { FACEBOOK: "blue", INSTAGRAM: "pink", GOOGLE_ADS: "amber", WEBSITE: "green", MANUAL: "purple" };
+const SOURCE_COLORS: Record<string, string> = { FACEBOOK: "stone", INSTAGRAM: "stone", GOOGLE_ADS: "stone", WEBSITE: "stone", MANUAL: "stone" };
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<any[]>([]);
@@ -92,40 +92,40 @@ export default function LeadsPage() {
   return (
     <div className="space-y-4">
       {/* Header controls */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex rounded-xl border border-brand-line bg-white overflow-hidden">
           {(["pipeline", "followups"] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 text-sm font-medium ${tab === t ? "bg-indigo-600 text-white" : "bg-white dark:bg-darkcard text-slate-600 dark:text-slate-300"}`}>
-              {t === "pipeline" ? "Pipeline" : `Follow-ups (${followUps.length || ""})`}
+            <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 text-sm font-medium transition-colors ${tab === t ? "bg-brand-espresso text-white" : "text-[#57504B] hover:bg-brand-peach hover:text-brand-orange"}`}>
+              {t === "pipeline" ? "Pipeline" : `Follow-ups${followUps.length ? ` (${followUps.length})` : ""}`}
             </button>
           ))}
         </div>
         {tab === "pipeline" && (
           <>
-            <div className="flex-1 min-w-[180px] relative">
+            <div className="flex-1 min-w-[200px] relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <Input placeholder="Search name, phone, email..." value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} className="pl-9" />
             </div>
-            <Select value={filters.source} onChange={(e) => setFilters({ ...filters, source: e.target.value })} className="w-40">
+            <Select value={filters.source} onChange={(e) => setFilters({ ...filters, source: e.target.value })} className="w-auto min-w-[140px]">
               <option value="">All Sources</option>
               {SOURCES.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
             </Select>
-            <Select value={filters.stage} onChange={(e) => setFilters({ ...filters, stage: e.target.value })} className="w-40">
+            <Select value={filters.stage} onChange={(e) => setFilters({ ...filters, stage: e.target.value })} className="w-auto min-w-[140px]">
               <option value="">All Stages</option>
               {STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </Select>
             {canManage && (
-              <Select value={filters.assignee} onChange={(e) => setFilters({ ...filters, assignee: e.target.value })} className="w-40">
+              <Select value={filters.assignee} onChange={(e) => setFilters({ ...filters, assignee: e.target.value })} className="w-auto min-w-[140px]">
                 <option value="">All Assignees</option>
                 <option value="unassigned">Unassigned</option>
                 {employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
               </Select>
             )}
-            <div className="flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden">
-              <button onClick={() => setView("kanban")} className={`p-2 ${view === "kanban" ? "bg-indigo-600 text-white" : "bg-white dark:bg-darkcard"}`}><LayoutGrid size={16} /></button>
-              <button onClick={() => setView("list")} className={`p-2 ${view === "list" ? "bg-indigo-600 text-white" : "bg-white dark:bg-darkcard"}`}><List size={16} /></button>
+            <div className="flex rounded-xl border border-brand-line bg-white overflow-hidden">
+              <button onClick={() => setView("kanban")} className={`p-2 transition-colors ${view === "kanban" ? "bg-brand-espresso text-white" : "text-slate-500 hover:bg-brand-peach hover:text-brand-orange"}`}><LayoutGrid size={16} /></button>
+              <button onClick={() => setView("list")} className={`p-2 transition-colors ${view === "list" ? "bg-brand-espresso text-white" : "text-slate-500 hover:bg-brand-peach hover:text-brand-orange"}`}><List size={16} /></button>
             </div>
-            <Button onClick={() => setAddOpen(true)}><Plus size={16} /> Add Lead</Button>
+            <Button onClick={() => setAddOpen(true)} className="ml-auto"><Plus size={16} /> Add Lead</Button>
           </>
         )}
       </div>
@@ -149,11 +149,11 @@ export default function LeadsPage() {
 /* ---------- Kanban ---------- */
 function Kanban({ leads, stages, onOpen, onMove, onConvert, onAction, canManage }: any) {
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4 -mx-1 px-1">
+    <div className="flex gap-4 overflow-x-auto pb-4 -mx-1 px-1 snap-x snap-mandatory">
       {stages.map((s: any) => {
         const items = leads.filter((l: any) => l.stage === s.id);
         return (
-          <div key={s.id} className="w-72 shrink-0">
+          <div key={s.id} className="w-72 shrink-0 snap-start">
             <div className="flex items-center gap-2 mb-3 px-1">
               <span className={`w-2.5 h-2.5 rounded-full ${s.color}`} />
               <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">{s.label}</h3>
@@ -202,10 +202,10 @@ function LeadCard({ lead, onOpen, onMove, onConvert, onAction, canManage }: any)
       {/* Stage move */}
       <div className="flex gap-1 mt-2">
         {idx > 0 && lead.stage !== "CONVERTED" && (
-          <button onClick={(e) => { e.stopPropagation(); onMove(lead, STAGES[idx - 1].id); }} className="flex-1 text-[10px] py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">← {STAGES[idx - 1].label}</button>
+          <button onClick={(e) => { e.stopPropagation(); onMove(lead, STAGES[idx - 1].id); }} className="flex-1 text-[10px] py-1 rounded-md border border-brand-line text-[#3B3530] hover:bg-brand-peach hover:border-brand-orange/40 hover:text-brand-orange transition-colors">← {STAGES[idx - 1].label}</button>
         )}
         {idx < STAGES.length - 1 && lead.stage !== "CONVERTED" && (
-          <button onClick={(e) => { e.stopPropagation(); onMove(lead, STAGES[idx + 1].id); }} className="flex-1 text-[10px] py-1 rounded bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300">{STAGES[idx + 1].label} →</button>
+          <button onClick={(e) => { e.stopPropagation(); onMove(lead, STAGES[idx + 1].id); }} className="flex-1 text-[10px] py-1 rounded-md border border-brand-line text-[#3B3530] hover:bg-brand-peach hover:border-brand-orange/40 hover:text-brand-orange transition-colors">{STAGES[idx + 1].label} →</button>
         )}
       </div>
     </Card>
@@ -231,7 +231,7 @@ function LeadTable({ leads, onOpen, onConvert, canManage }: any) {
                 <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{l.name}</td>
                 <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{l.phone}<br /><span className="text-xs text-slate-400">{l.email}</span></td>
                 <td className="px-4 py-3"><Badge color={SOURCE_COLORS[l.source] || "slate"}>{l.source.replace(/_/g, " ")}</Badge></td>
-                <td className="px-4 py-3"><Badge color={STAGES.find((s: any) => s.id === l.stage)?.id === "CONVERTED" ? "green" : "blue"}>{STAGES.find((s: any) => s.id === l.stage)?.label || l.stage}</Badge></td>
+                <td className="px-4 py-3"><Badge color={STAGES.find((s: any) => s.id === l.stage)?.id === "CONVERTED" ? "green" : "stone"}>{STAGES.find((s: any) => s.id === l.stage)?.label || l.stage}</Badge></td>
                 <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{l.assignedTo?.name || "—"}</td>
                 <td className="px-4 py-3 font-medium">{l.quoteAmount ? `₹${l.quoteAmount.toLocaleString("en-IN")}` : "—"}</td>
                 <td className="px-4 py-3">
@@ -344,7 +344,7 @@ function LeadDetailModal({ lead, open, onClose, onAction, onConvert, canManage, 
         {lead.quoteAmount ? <Badge color="green">₹{lead.quoteAmount.toLocaleString("en-IN")}</Badge> : null}
       </div>
       <div className="grid grid-cols-2 gap-3 text-sm mb-4">
-        <p><span className="text-slate-500">Phone:</span> <a className="text-indigo-600" href={`tel:${lead.phone}`}>{lead.phone}</a></p>
+        <p><span className="text-slate-500">Phone:</span> <a className="text-brand-orange hover:text-[#EA580C] font-medium" href={`tel:${lead.phone}`}>{lead.phone}</a></p>
         <p><span className="text-slate-500">Email:</span> {lead.email || "—"}</p>
         <p><span className="text-slate-500">Assigned:</span> {lead.assignedTo?.name || "Unassigned"}</p>
         <p><span className="text-slate-500">Created:</span> {new Date(lead.createdAt).toLocaleDateString("en-IN")}</p>
@@ -374,7 +374,7 @@ function LeadDetailModal({ lead, open, onClose, onAction, onConvert, canManage, 
 
       <div className="flex gap-1 border-b border-slate-200 dark:border-slate-800 mb-4">
         {(["details", "notes", "followups"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px ${tab === t ? "border-indigo-600 text-indigo-600" : "border-transparent text-slate-500"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${tab === t ? "border-brand-orange text-brand-orange" : "border-transparent text-slate-500 hover:text-brand-espresso"}`}>
             {t === "details" ? "Details" : t === "notes" ? `Notes (${notes.length})` : `Follow-ups (${followUps.length})`}
           </button>
         ))}

@@ -6,8 +6,8 @@ import { Card, Button, Modal, Badge, Spinner } from "@/components/ui";
 
 function ProgressBar({ pct }: { pct: number }) {
   return (
-    <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-      <div className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
+    <div className="w-full h-2 rounded-full bg-brand-line overflow-hidden">
+      <div className="h-full bg-brand-orange rounded-full transition-all" style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -57,7 +57,7 @@ export default function TrainingPage() {
       <Card className="p-5">
         <div className="flex items-center justify-between mb-2">
           <h3 className="font-semibold">My Training Progress</h3>
-          <span className="text-sm font-bold text-indigo-600">{myCompleted}/{modules.length} · {myPct}%</span>
+          <span className="text-sm font-bold text-brand-espresso tabular-nums">{myCompleted}/{modules.length} · {myPct}%</span>
         </div>
         <ProgressBar pct={myPct} />
       </Card>
@@ -100,7 +100,7 @@ export default function TrainingPage() {
               )}
               <div className="flex flex-wrap gap-2 mt-4">
                 {m.videoUrl && (
-                  <a href={m.videoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-indigo-600 hover:underline">
+                  <a href={m.videoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-orange hover:text-[#EA580C]">
                     <PlayCircle size={15} /> Watch video
                   </a>
                 )}
@@ -116,7 +116,7 @@ export default function TrainingPage() {
               {m.docs?.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                   {m.docs.map((d: any) => (
-                    <a key={d.id} href={d.url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-xs text-indigo-600 hover:underline">
+                    <a key={d.id} href={d.url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-xs text-brand-orange hover:text-[#EA580C]">
                       <FileText size={12} /> {d.title}{d.product ? ` (${d.product.name})` : ""}
                     </a>
                   ))}
@@ -144,7 +144,7 @@ export default function TrainingPage() {
                 <div className="space-y-1.5">
                   {q.options.map((opt: string, oi: number) => (
                     <button key={oi} onClick={() => { const a = [...answers]; a[qi] = oi; setAnswers(a); }}
-                      className={`w-full text-left text-sm px-3 py-2 rounded-lg border ${answers[qi] === oi ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/30" : "border-slate-200 dark:border-slate-700"}`}>
+                      className={`w-full text-left text-sm px-3 py-2 rounded-lg border transition-colors ${answers[qi] === oi ? "border-brand-orange bg-brand-peach text-brand-espresso" : "border-brand-line text-slate-700 hover:bg-brand-peach/50"}`}>
                       {opt}
                     </button>
                   ))}

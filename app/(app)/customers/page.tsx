@@ -45,19 +45,26 @@ export default function CustomersPage() {
           {customers.map((c) => (
             <Card key={c.id} className="p-5 hover:shadow-md transition-shadow cursor-pointer" >
               <div onClick={() => openDetail(c.id)}>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white">{c.name}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">{c.source?.replace(/_/g, " ") || "Customer"}</p>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-brand-peach text-brand-orange flex items-center justify-center text-sm font-bold shrink-0">
+                      {c.name.split(" ").map((w: string) => w[0]).slice(0, 2).join("")}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-brand-espresso truncate">{c.name}</h3>
+                      <p className="text-xs text-[#6E665F] mt-0.5">{c.source?.replace(/_/g, " ") || "Customer"}</p>
+                    </div>
                   </div>
-                  <Badge color="green">{c._count.orders} orders</Badge>
+                  <span className="shrink-0 rounded-full bg-[#F5F2EE] text-[#4A433E] px-2.5 py-1 text-[11px] font-medium tabular-nums">{c._count.orders} orders</span>
                 </div>
-                <div className="mt-3 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+                <div className="mt-3 space-y-1.5 text-sm text-slate-600">
                   <p className="flex items-center gap-2"><Phone size={13} className="text-slate-400" />{c.phone}</p>
                   {c.email && <p className="flex items-center gap-2"><Mail size={13} className="text-slate-400" />{c.email}</p>}
                   {c.address && <p className="flex items-center gap-2"><MapPin size={13} className="text-slate-400" />{c.address}</p>}
                 </div>
-                <p className="text-xs text-slate-400 mt-3">Handled by {c.owner?.name || "Unassigned"} · {c._count.leads} lead(s) linked</p>
+                <div className="mt-3 pt-3 border-t border-brand-line">
+                  <p className="text-xs text-slate-400">Handled by {c.owner?.name || "Unassigned"} · {c._count.leads} lead(s) linked</p>
+                </div>
               </div>
             </Card>
           ))}

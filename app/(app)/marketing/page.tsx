@@ -48,7 +48,7 @@ export default function MarketingPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {(["campaigns", "seo", "content"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === t ? "bg-indigo-600 text-white" : "bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${tab === t ? "bg-brand-espresso text-white" : "bg-white border border-brand-line text-[#57504B] hover:bg-brand-peach hover:text-brand-orange"}`}>
             {t === "campaigns" ? "Campaigns" : t === "seo" ? "SEO Checklist" : "Content Studio"}
           </button>
         ))}
@@ -79,7 +79,7 @@ function CampaignTable({ campaigns, reload }: any) {
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-4">
         {[["Total Spend", `₹${totalSpend.toLocaleString("en-IN")}`], ["Leads", totalLeads], ["Conversions", totalConv]].map(([t, v]) => (
-          <Card key={t as string} className="p-4 text-center"><p className="text-2xl font-bold text-indigo-600">{v}</p><p className="text-xs text-slate-500 mt-1">{t}</p></Card>
+          <Card key={t as string} className="p-4 text-center"><p className="text-2xl font-bold text-brand-espresso tabular-nums">{v}</p><p className="text-xs text-[#6E665F] mt-1">{t}</p></Card>
         ))}
       </div>
       <Card className="overflow-hidden">
@@ -92,7 +92,7 @@ function CampaignTable({ campaigns, reload }: any) {
               {campaigns.map((c: any) => (
                 <tr key={c.id}>
                   <td className="px-4 py-3 font-medium">{c.name}</td>
-                  <td className="px-4 py-3"><Badge color="purple">{c.platform.replace(/_/g, " ")}</Badge></td>
+                  <td className="px-4 py-3"><Badge color="stone">{c.platform.replace(/_/g, " ")}</Badge></td>
                   <td className="px-4 py-3">₹{c.budget.toLocaleString("en-IN")}</td>
                   <td className="px-4 py-3">₹{c.spend.toLocaleString("en-IN")}</td>
                   <td className="px-4 py-3 font-semibold">{c.leads}</td>
@@ -172,7 +172,7 @@ function ContentStudio({ posts, reload }: any) {
     <div className="space-y-4">
       <div className="flex gap-2">
         {["", "BLOG", "CAPTION", "AD_COPY", "COMMUNITY"].map((t) => (
-          <button key={t} onClick={() => setFilter(t)} className={`px-3 py-1.5 rounded-lg text-xs font-medium ${filter === t ? "bg-indigo-600 text-white" : "bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800"}`}>{t || "All"}</button>
+          <button key={t} onClick={() => setFilter(t)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${filter === t ? "bg-brand-espresso text-white" : "bg-white border border-brand-line text-[#57504B] hover:bg-brand-peach hover:text-brand-orange"}`}>{t || "All"}</button>
         ))}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -182,8 +182,8 @@ function ContentStudio({ posts, reload }: any) {
               <div>
                 <h3 className="font-semibold text-sm">{p.title}</h3>
                 <div className="flex gap-1.5 mt-1">
-                  <Badge color="purple">{p.type}</Badge>
-                  {p.platform && <Badge color="blue">{p.platform}</Badge>}
+                  <Badge color="stone">{p.type}</Badge>
+                  {p.platform && <Badge color="stone">{p.platform}</Badge>}
                   <Badge color={p.status === "PUBLISHED" ? "green" : p.status === "SCHEDULED" ? "amber" : "slate"}>{p.status}</Badge>
                 </div>
               </div>

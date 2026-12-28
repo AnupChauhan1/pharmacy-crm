@@ -30,18 +30,23 @@ export default function InventoryPage() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[["Total Batches", batches.length, "kpi-gradient-1"], ["Low Stock", lowCount, "kpi-gradient-3"], ["Expiring ≤90d", expCount, "kpi-gradient-5"], ["Expired", batches.filter((b: any) => b.isExpired).length, "kpi-gradient-5"]].map(([t, v, g]: any) => (
-          <div key={t} className={`rounded-xl p-4 text-white ${g}`}>
-            <p className="text-xs text-white/80">{t}</p>
-            <p className="text-2xl font-bold mt-1">{v}</p>
+        {[
+          { t: "Total Batches", v: batches.length, accent: "text-brand-espresso" },
+          { t: "Low Stock", v: lowCount, accent: "text-rose-600" },
+          { t: "Expiring ≤90d", v: expCount, accent: "text-amber-600" },
+          { t: "Expired", v: batches.filter((b: any) => b.isExpired).length, accent: "text-red-600" },
+        ].map((k) => (
+          <div key={k.t} className="bg-white rounded-2xl border border-brand-line shadow-[0_2px_12px_rgba(30,25,22,0.04)] px-5 py-4">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-[#6E665F]">{k.t}</p>
+            <p className={`mt-1.5 text-[26px] leading-8 font-bold tracking-tight tabular-nums ${k.accent}`}>{k.v}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex gap-1.5">
           {[["all", "All Stock"], ["low", "Low Stock"], ["expiry", "Expiry Alerts"]].map(([f, l]) => (
-            <button key={f} onClick={() => setFilter(f)} className={`px-4 py-2 rounded-lg text-sm font-medium ${filter === f ? "bg-indigo-600 text-white" : "bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-800"}`}>{l}</button>
+            <button key={f} onClick={() => setFilter(f)} className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${filter === f ? "bg-brand-espresso text-white" : "bg-white border border-brand-line text-[#57504B] hover:bg-brand-peach hover:text-brand-orange"}`}>{l}</button>
           ))}
         </div>
         <div className="flex-1" />
@@ -97,7 +102,7 @@ export default function InventoryPage() {
             <div className="space-y-3">
               {(data?.bestSelling || []).map((b: any, i: number) => (
                 <div key={b.productId} className="flex items-center gap-3">
-                  <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${i === 0 ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300" : "bg-slate-100 text-slate-500 dark:bg-slate-800"}`}>{i + 1}</span>
+                  <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${i === 0 ? "bg-brand-peach text-brand-orange" : "bg-[#F5F2EE] text-[#4A433E]"}`}>{i + 1}</span>
                   <div className="flex-1">
                     <p className="text-sm font-medium">{b.product?.name || b.productId}</p>
                     <p className="text-xs text-slate-400">{b._sum.quantity} units sold</p>

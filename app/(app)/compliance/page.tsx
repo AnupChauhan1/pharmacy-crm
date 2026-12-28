@@ -58,7 +58,7 @@ export default function CompliancePage() {
                   {l.expiryDate && <p>Expires: {new Date(l.expiryDate).toLocaleDateString("en-IN")}</p>}
                 </div>
                 {l.documentUrl && (
-                  <a href={l.documentUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs text-indigo-600 hover:underline">
+                  <a href={l.documentUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-brand-orange hover:text-[#EA580C]">
                     <FileText size={13} /> View document
                   </a>
                 )}

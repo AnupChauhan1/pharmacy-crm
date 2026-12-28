@@ -92,10 +92,10 @@ export function MotionStatCard({
       variants={fadeUp}
       whileHover={reduce ? undefined : { y: -3 }}
       transition={{ type: "spring", stiffness: 400, damping: 25 }}
-      className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-4 shadow-sm hover:border-slate-300 dark:hover:border-indigo-500/40 dark:hover:shadow-[0_0_24px_rgba(99,102,241,0.12)] transition-colors"
+      className="bg-white border border-brand-line rounded-2xl p-4 shadow-[0_2px_12px_rgba(30,25,22,0.04)] hover:border-brand-orange/40 transition-colors"
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{title}</p>
+        <p className="text-xs font-medium text-[#6E665F]">{title}</p>
         {icon && (
           <motion.div
             whileHover={reduce ? undefined : { scale: 1.08 }}
@@ -105,11 +105,11 @@ export function MotionStatCard({
           </motion.div>
         )}
       </div>
-      <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums mt-2">
+      <p className="text-2xl font-bold tracking-tight text-brand-espresso tabular-nums mt-2">
         {format ? format(value) : <AnimatedNumber value={value} suffix={suffix} />}
       </p>
       <div className="flex items-center justify-between mt-1.5 gap-2">
-        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{sub}</p>
+        <p className="text-xs text-[#6E665F] truncate">{sub}</p>
         {trend && (
           <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${
             trend.startsWith("+") || trend === "On track"

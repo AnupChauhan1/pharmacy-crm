@@ -39,7 +39,7 @@ export default function GovernmentPage() {
                 {inspections.map((i) => (
                   <tr key={i.id}>
                     <td className="px-4 py-3">
-                      <p className="font-medium flex items-center gap-2"><ShieldCheck size={14} className="text-indigo-500" />{i.inspector}</p>
+                      <p className="font-medium flex items-center gap-2"><ShieldCheck size={14} className="text-brand-orange" />{i.inspector}</p>
                       <p className="text-xs text-slate-500">{i.designation}</p>
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{i.department || "—"}</td>
@@ -48,7 +48,7 @@ export default function GovernmentPage() {
                     <td className="px-4 py-3 text-xs text-slate-500 max-w-[220px] truncate">{i.notes || "—"}</td>
                     <td className="px-4 py-3">
                       <select
-                        className="text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1"
+                        className="text-xs rounded-lg border border-brand-line bg-white px-2 py-1 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-orange/25 focus:border-brand-orange"
                         value={i.status}
                         onChange={async (e) => {
                           await fetch("/api/government", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: i.id, status: e.target.value }) });
